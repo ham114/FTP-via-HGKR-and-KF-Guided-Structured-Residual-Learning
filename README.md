@@ -2,7 +2,7 @@
 
 Research implementation for NASA Dashlink flight trajectory forecasting. The model combines hierarchical binary position encoding, continuous motion observations, sequential cross-attention, a fixed constant-velocity Kalman reference, and a motion-aligned integrated residual decoder. It predicts all 36 future three-dimensional positions in one forward pass.
 
-This release contains the method, data preprocessing, training/evaluation/inference entry points, three backbone options, the nine-configuration training queue, and eleven controlled ablation configurations. Datasets, model weights and generated experiment records are not distributed.
+This release contains the method, data preprocessing, training/evaluation/inference entry points, three backbone options, the nine-configuration training queue, and eleven controlled ablation configurations. The full dataset, model weights and generated experiment records are not bundled in this repository. A subset of trajectories is linked below for validation.
 
 ## Installation
 
@@ -29,7 +29,13 @@ The `Route1Model` class and `route1_*` script names are retained for implementat
 
 ## Data
 
-Obtain the NASA Dashlink per-flight processed CSV files separately and place them in `data/raw/nasa/`. Expected columns, units and the fixed split are described in [docs/data.md](docs/data.md). The distributed split metadata preserves **447 training / 50 validation / 55 test flights**. No flight telemetry is included.
+The dataset was constructed by randomly selecting **550 trajectories from each** of the NASA Dashlink **tail652, tail653, tail664, and tail665** collections, giving **2,200 trajectories in total**.
+
+Only a subset of these trajectories is provided for validation:
+
+[Download the validation trajectory subset (MEGA)](https://mega.nz/folder/XtQBTI4L#5fEuyYYiPP68dTE7PTA_zA)
+
+This link provides validation data only, rather than the full trajectory collection. Place the processed CSV files in `data/raw/nasa/`. The expected columns, units, and use of the bundled reference split are described in [docs/data.md](docs/data.md). The existing split files describe a 552-trajectory reference configuration and apply only to matching file memberships; they should not be interpreted as a split of all 2,200 trajectories or assumed to match the linked subset.
 
 All example paths are relative to this repository. Edit a local config copy if your data is elsewhere; `configs/local/` and runtime outputs are ignored by Git.
 
