@@ -1,0 +1,92 @@
+{
+  "format": "route1_nasa_v1",
+  "seed": 114514,
+  "artifact_root": "artifacts/route1",
+  "data": {
+    "source_root": "data/raw/nasa",
+    "cache_root": "data/processed/nasa_continuous_v1",
+    "split_file": "configs/splits/nasa_paper_test_fixed.json",
+    "raw_dt_seconds": 1.0,
+    "period_raw_rows": 5,
+    "window_stride_raw_rows": 1,
+    "train_max_windows": 16384,
+    "val_max_windows": 2048,
+    "test_max_windows": 0,
+    "statistics_max_windows": 16384,
+    "diagnostic_max_windows": 2048
+  },
+  "model": {
+    "history_length": 36,
+    "horizon": 36,
+    "d_model": 768,
+    "heads": 8,
+    "geo_level_dim": 256,
+    "dim_feedforward": 3072,
+    "temporal_hidden_dim": 512,
+    "pool_hidden_dim": 2048,
+    "head_hidden_dim": 3072,
+    "backbone_layers": 6,
+    "dropout": 0.1,
+    "embedding": "conv",
+    "backbone": "dw",
+    "basis_k": 6,
+    "integration_order": 2,
+    "initial_velocity": false,
+    "geo_resolutions_m": [
+      [
+        4000,
+        4000,
+        400
+      ],
+      [
+        500,
+        500,
+        50
+      ],
+      [
+        50,
+        50,
+        5
+      ]
+    ]
+  },
+  "kalman": {
+    "q": [
+      1.0,
+      1.0,
+      0.1
+    ],
+    "r": [
+      100.0,
+      100.0,
+      25.0
+    ],
+    "initial_velocity_variance": 10000.0,
+    "reanchor": true,
+    "speed_threshold": 0.5
+  },
+  "training": {
+    "epochs": 50,
+    "batch_size": 16,
+    "gradient_accumulation_steps": 16,
+    "eval_batch_size": 32,
+    "learning_rate": 0.0001,
+    "weight_decay": 0.0001,
+    "max_grad_norm": 1.0,
+    "patience": 10,
+    "num_workers": 0,
+    "log_steps": 100,
+    "statistics_cache": null,
+    "velocity_weight": 0.0,
+    "position_scale_m": [
+      1000,
+      1000,
+      100
+    ],
+    "velocity_scale_mps": [
+      10,
+      10,
+      1
+    ]
+  }
+}

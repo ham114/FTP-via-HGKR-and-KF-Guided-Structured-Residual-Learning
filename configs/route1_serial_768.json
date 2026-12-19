@@ -1,0 +1,118 @@
+{
+  "base_config": "configs/route1_default.json",
+  "overrides": {
+    "data": {
+      "train_max_windows": 16384,
+      "val_max_windows": 2048
+    },
+    "training": {
+      "epochs": 50,
+      "patience": 10,
+      "batch_size": 16,
+      "gradient_accumulation_steps": 16,
+      "eval_batch_size": 32,
+      "log_steps": 100
+    }
+  },
+  "jobs": [
+    {
+      "name": "dw_base",
+      "overrides": {
+        "model": {
+          "backbone": "dw"
+        }
+      }
+    },
+    {
+      "name": "mlp_base",
+      "overrides": {
+        "model": {
+          "backbone": "mlp"
+        }
+      }
+    },
+    {
+      "name": "transformer_base",
+      "overrides": {
+        "model": {
+          "backbone": "transformer"
+        }
+      }
+    },
+    {
+      "name": "dw_low_lr",
+      "overrides": {
+        "model": {
+          "backbone": "dw"
+        },
+        "training": {
+          "learning_rate": 0.0001
+        }
+      }
+    },
+    {
+      "name": "mlp_low_lr",
+      "overrides": {
+        "model": {
+          "backbone": "mlp"
+        },
+        "training": {
+          "learning_rate": 0.0001
+        }
+      }
+    },
+    {
+      "name": "transformer_low_lr",
+      "overrides": {
+        "model": {
+          "backbone": "transformer"
+        },
+        "training": {
+          "learning_rate": 0.0001
+        }
+      }
+    },
+    {
+      "name": "dw_wide_deep",
+      "overrides": {
+        "model": {
+          "backbone": "dw",
+          "backbone_layers": 6,
+          "dim_feedforward": 3072,
+          "head_hidden_dim": 3072
+        },
+        "training": {
+          "learning_rate": 0.0001
+        }
+      }
+    },
+    {
+      "name": "mlp_wide_deep",
+      "overrides": {
+        "model": {
+          "backbone": "mlp",
+          "backbone_layers": 4,
+          "dim_feedforward": 3072,
+          "head_hidden_dim": 3072
+        },
+        "training": {
+          "learning_rate": 0.0001
+        }
+      }
+    },
+    {
+      "name": "transformer_wide_deep",
+      "overrides": {
+        "model": {
+          "backbone": "transformer",
+          "backbone_layers": 3,
+          "dim_feedforward": 3072,
+          "head_hidden_dim": 3072
+        },
+        "training": {
+          "learning_rate": 0.0001
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,141 @@
+{
+  "base_config": "configs/route1_default.json",
+  "source_files": [
+    "scripts/route1_ablation.py"
+  ],
+  "study": {
+    "reference_variant": "transformer_low_lr",
+    "selection_basis": "Fixed Transformer low-learning-rate follow-up ablation; select checkpoints by validation ADE within each group.",
+    "control": "A00_full",
+    "train_from_scratch": true,
+    "test_after_all_training_complete": true
+  },
+  "overrides": {
+    "data": {
+      "train_max_windows": 16384,
+      "val_max_windows": 2048
+    },
+    "model": {
+      "backbone": "transformer",
+      "backbone_layers": 2
+    },
+    "training": {
+      "epochs": 50,
+      "patience": 10,
+      "batch_size": 16,
+      "gradient_accumulation_steps": 16,
+      "eval_batch_size": 32,
+      "learning_rate": 0.0001,
+      "log_steps": 100,
+      "shuffle_seed": 114514
+    }
+  },
+  "jobs": [
+    {
+      "name": "A00_full",
+      "title": "Complete model",
+      "question": "Re-run the complete model with the same independently seeded training-window order.",
+      "overrides": {}
+    },
+    {
+      "name": "A01_continuous_position",
+      "title": "Continuous position instead of GE",
+      "question": "Compare hierarchical binary position encoding with normalized continuous position.",
+      "overrides": {
+        "model": {
+          "spatial_encoding": "continuous"
+        }
+      }
+    },
+    {
+      "name": "A02_fine_ge_only",
+      "title": "Finest GE scale only",
+      "question": "Remove coarse/middle branches while retaining a total spatial embedding width of 768.",
+      "overrides": {
+        "model": {
+          "spatial_encoding": "fine_ge"
+        }
+      }
+    },
+    {
+      "name": "A03_no_motion_input",
+      "title": "Mask continuous motion observations",
+      "question": "Remove the additional 13 observed motion channels while preserving the fusion architecture.",
+      "overrides": {
+        "model": {
+          "motion_input": "masked"
+        }
+      }
+    },
+    {
+      "name": "A04_no_cross_attention",
+      "title": "Concatenation without cross-attention",
+      "question": "Compare cross-attention with concatenation followed by the existing linear fusion.",
+      "overrides": {
+        "model": {
+          "fusion": "concat"
+        }
+      }
+    },
+    {
+      "name": "A05_space_queries_motion",
+      "title": "Space queries motion only",
+      "question": "Remove the second motion-to-updated-space query.",
+      "overrides": {
+        "model": {
+          "fusion": "space_queries_motion"
+        }
+      }
+    },
+    {
+      "name": "A06_motion_queries_space",
+      "title": "Motion queries space only",
+      "question": "Remove the first space-to-motion query; use unmodified spatial tokens as keys/values.",
+      "overrides": {
+        "model": {
+          "fusion": "motion_queries_space"
+        }
+      }
+    },
+    {
+      "name": "A07_cv_reference",
+      "title": "CV reference instead of KF",
+      "question": "Replace both reference velocity and its alignment direction with the last-two-point CV estimate.",
+      "overrides": {
+        "model": {
+          "baseline": "cv"
+        }
+      }
+    },
+    {
+      "name": "A08_global_frame",
+      "title": "Global residual coordinates",
+      "question": "Retain the KF reference but predict residuals in the original E/N/ALT axes.",
+      "overrides": {
+        "model": {
+          "alignment": "global"
+        }
+      }
+    },
+    {
+      "name": "A09_no_integration",
+      "title": "DCT position basis without integration",
+      "question": "Retain K=6 and 18 outputs; replace the integration operator with identity.",
+      "overrides": {
+        "model": {
+          "integration_order": 0
+        }
+      }
+    },
+    {
+      "name": "A10_direct_position_head",
+      "title": "Direct 36-step position residual head",
+      "question": "Retain KF/alignment; output 108 residual coordinates without DCT or integration.",
+      "overrides": {
+        "model": {
+          "decoder": "direct"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "geo_bits": [
+    [
+      10,
+      10,
+      5
+    ],
+    [
+      13,
+      13,
+      8
+    ],
+    [
+      17,
+      16,
+      12
+    ]
+  ],
+  "purpose": "Parameter-count planning only. Training fits and validates its own train-only statistics."
+}
