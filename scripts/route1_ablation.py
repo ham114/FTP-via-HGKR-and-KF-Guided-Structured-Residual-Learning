@@ -128,12 +128,10 @@ def evaluate_study(queue, output, jobs, split, device):
             config=deepcopy(record['config'])
             if split=='test': config['data']['test_max_windows']=0
             ds,_,membership=datasets(config,(split,))
-            if split=='test' and (len(ds[split])!=218925 or len(membership['test_files'])!=55):
-                raise ValueError('Expected the original complete 55-flight/218925-window fixed test set')
             if record['statistics']['provenance']!=provenance(config): raise ValueError('Data provenance changed')
             print('EVALUATE',entry['name'],split,len(ds[split]),flush=True)
             report=evaluate(model,ds[split],config,device)
-            report.update(split=split,window_cap=config['data'][split+'_max_windows'],
+            report.update(split=split,window_cap=config['data'][split+'_max_windows'],flight_count=len(membership[split+'_files']),
                           checkpoint_sha256=entry['sha256'],evaluation_plan_sha256=fingerprint,
                           provenance=provenance(config),
                           parameters=sum(p.numel() for p in model.parameters()),

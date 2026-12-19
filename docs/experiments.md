@@ -39,6 +39,6 @@ The serial controller binds the source, config and checkpoint hashes, trains one
 
 Each run writes its resolved config, train-only statistics, runtime parameter count, `epoch_*.json`, `progress.json`, `best.pt` and `last.pt`. Serial queues add `controller.log`, per-attempt logs and `status.json`. All of these generated files belong under ignored `artifacts/` paths.
 
-Ablation evaluation is explicit and is blocked until every training group completes. Each group's validation-best checkpoint is frozen by hash before test evaluation. The test entry point checks the complete 55-flight / 218,925-window collection and compares data/window-order fingerprints. Repeated evaluation can skip previously verified groups. Run `--summarize` for JSON/Markdown comparisons.
+Ablation evaluation is explicit and is blocked until every training group completes. Each group's validation-best checkpoint is frozen by hash before test evaluation. The test entry point uses all windows from the trajectory test partition and compares data/window-order fingerprints across groups. Repeated evaluation can skip previously verified groups. Run `--summarize` for JSON/Markdown comparisons.
 
 Oracle diagnostics use train/validation future targets to measure representation capacity. They are not forecasting results and never choose a model from test targets. The release implements no future phase conditioning, missing-data KF updates, or online autoregressive decoding. Single-seed differences should not be interpreted as statistical significance.

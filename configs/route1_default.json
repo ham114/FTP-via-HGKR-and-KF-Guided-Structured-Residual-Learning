@@ -5,7 +5,7 @@
   "data": {
     "source_root": "data/raw/nasa",
     "cache_root": "data/processed/nasa_continuous_v1",
-    "split_file": "configs/splits/nasa_paper_test_fixed.json",
+    "split_file": "data/splits/nasa_8_1_1.json",
     "raw_dt_seconds": 1.0,
     "period_raw_rows": 5,
     "window_stride_raw_rows": 1,

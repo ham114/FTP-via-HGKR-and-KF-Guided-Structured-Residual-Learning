@@ -4,9 +4,7 @@ The dataset was constructed by randomly selecting **550 trajectories from each**
 
 Only part of this collection is made available for validation: [validation trajectory subset (MEGA)](https://mega.nz/folder/XtQBTI4L#5fEuyYYiPP68dTE7PTA_zA). The download does not contain the full 2,200-trajectory dataset. The data entry point expects processed per-flight CSVs with the columns below; it does not convert arbitrary raw Dashlink archives into that processed format.
 
-## Bundled reference configuration
-
-The existing split metadata in `configs/splits/nasa_paper_test_fixed.json` describes **552 processed flight CSVs**. These files constitute a reference configuration, not the complete 2,200-trajectory collection. Use that split only when the input filenames match its listed memberships; the validation download should not be assumed to have identical membership. For any different collection, prepare matching disjoint split metadata before running the strict cache validator.
+Trajectories are partitioned into training, validation, and test sets in an **8:1:1 ratio by the total number of trajectories**. Each complete trajectory belongs to one partition; windows are constructed only after the trajectory split.
 
 Required CSV columns:
 
@@ -22,20 +20,13 @@ Required CSV columns:
 
 The cache projects latitude/longitude to each flight's first-point horizontal E/N frame and converts ALT to metres. The third coordinate is **altitude**, not strict geometric ENU Up. GS is converted to m/s and ALTR to m/s. Source acceleration values are preserved without unverified unit conversion. Non-finite values are rejected; no additional interpolation, clipping or smoothing is silently applied to the source data.
 
-For the bundled 552-trajectory reference configuration, the membership is 447 train / 50 validation / 55 test flights. Validation is split only from the 497-flight parent training partition; the 55-flight parent test partition is preserved. Split identities are validated before building a cache. The parent split is bundled in `nasa_paper_split.json` and referenced relative to the derived split file. Membership matches the research runs, while portable metadata serialization and its hashes differ from environment-specific historical files. Build a new cache with the released metadata.
+Windows contain 36 observed and 36 future samples, with a 5-second sample interval and 1-second spacing between window origins. The number of windows depends on the trajectories in each partition. The nine-configuration and ablation queues use the same deterministic caps of 16,384 training / 2,048 validation windows; `0` as a cap means all windows. The cache and motion/GE statistics are fitted only on training flights. Local residual scales are fitted only on selected training windows.
 
-Windows contain 36 observed and 36 future samples, with a 5-second sample interval and 1-second spacing between window origins. The matching collection yields 218,925 complete test windows. The nine-configuration and ablation queues use the same deterministic 16,384 training / 2,048 validation windows; `0` as a cap means all windows. The cache and motion/GE statistics are fitted only on training flights. Local residual scales are fitted only on selected training windows.
-
-To verify membership without building the cache:
+Create a seeded trajectory split locally, then verify its membership without building the cache:
 
 ```bash
+python scripts/create_split.py --data-dir data/raw/nasa --output data/splits/nasa_8_1_1.json
 python scripts/prepare_data.py --config configs/transformer_low_lr.json --check-only
 ```
 
-`scripts/create_split.py` can reproduce the validation partition from the bundled parent split and the matching CSV directory:
-
-```bash
-python scripts/create_split.py --paper-split configs/splits/nasa_paper_split.json --data-dir data/raw/nasa --output artifacts/recreated_split.json
-```
-
-The generated parent-file reference is relative to the output split. The script preserves existing files unless their contents already match.
+The split manifest is generated under the ignored `data/` directory and is not distributed as a fixed filename list. Existing different manifests are not overwritten. Split overlap and complete CSV membership are checked before cache preparation.

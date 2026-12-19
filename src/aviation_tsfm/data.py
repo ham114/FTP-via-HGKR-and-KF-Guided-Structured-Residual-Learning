@@ -36,19 +36,16 @@ def sha256(path):
 
 def validate_split(path, data_root):
     split = read_json(path)
-    paper_path = Path(split['paper_split_path'])
-    if not paper_path.is_absolute():
-        paper_path = Path(path).resolve().parent / paper_path
-    if sha256(paper_path) != split['paper_split_sha256']:
-        raise ValueError('Paper split changed')
-    paper = read_json(paper_path)
     groups = [split[f'{key}_files'] for key in ('train', 'val', 'test')]
+    if any(not isinstance(group, list) or not group for group in groups):
+        raise ValueError('Train, validation and test trajectory lists must be nonempty')
+    if any(not isinstance(name, str) or Path(name).name != name or not name.endswith('.csv')
+           for group in groups for name in group):
+        raise ValueError('Split members must be trajectory CSV filenames')
     flat = sum(groups, [])
     available = sorted(p.name for p in Path(data_root).glob('*.csv'))
     if len(flat) != len(set(flat)) or sorted(flat) != available:
         raise ValueError('Split overlaps or does not cover current CSV files')
-    if groups[2] != paper['test_files'] or set(groups[0] + groups[1]) != set(paper['train_files']):
-        raise ValueError('Paper test membership was not preserved')
     return split
 
 

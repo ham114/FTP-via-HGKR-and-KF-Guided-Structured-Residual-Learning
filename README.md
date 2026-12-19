@@ -35,11 +35,12 @@ Only a subset of these trajectories is provided for validation:
 
 [Download the validation trajectory subset (MEGA)](https://mega.nz/folder/XtQBTI4L#5fEuyYYiPP68dTE7PTA_zA)
 
-This link provides validation data only, rather than the full trajectory collection. Place the processed CSV files in `data/raw/nasa/`. The expected columns, units, and use of the bundled reference split are described in [docs/data.md](docs/data.md). The existing split files describe a 552-trajectory reference configuration and apply only to matching file memberships; they should not be interpreted as a split of all 2,200 trajectories or assumed to match the linked subset.
+This link provides validation data only, rather than the full trajectory collection. Trajectories are split into training, validation, and test sets in an **8:1:1 ratio by the total number of trajectories**. Place the processed CSV files in `data/raw/nasa/`; the expected columns and units are described in [docs/data.md](docs/data.md).
 
 All example paths are relative to this repository. Edit a local config copy if your data is elsewhere; `configs/local/` and runtime outputs are ignored by Git.
 
 ```bash
+python scripts/create_split.py --data-dir data/raw/nasa --output data/splits/nasa_8_1_1.json
 python scripts/prepare_data.py --config configs/transformer_low_lr.json
 ```
 
@@ -83,7 +84,7 @@ The ablation sampler is deliberately independent of model initialization; theref
 ## Repository layout
 
 ```text
-configs/                 Portable model, queue and fixed split definitions
+configs/                 Portable model and training queue definitions
 src/aviation_tsfm/        Shared NASA cache, metrics and HGKR/KF model
 scripts/                 Preprocessing, split generation, train/eval/infer and serial queues
 tests/                   Synthetic mechanism, data, checkpoint and queue tests

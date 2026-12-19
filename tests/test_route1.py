@@ -127,10 +127,8 @@ class Route1Tests(unittest.TestCase):
             x[:, 7] = 100; x[:, -1] = 5
             if i == 2: x[:, 3] = 10000  # test-only extreme cannot affect fitted statistics
             pd.DataFrame(x, columns=SOURCE).to_csv(source/f'{i}.csv', index=False)
-        paper = folder/'paper.json'; write_json(paper, {'train_files': ['0.csv', '1.csv'], 'test_files': ['2.csv']})
         split = folder/'split.json'
-        write_json(split, {'train_files': ['0.csv'], 'val_files': ['1.csv'], 'test_files': ['2.csv'],
-                           'paper_split_path': str(paper), 'paper_split_sha256': sha256(paper)})
+        write_json(split, {'train_files': ['0.csv'], 'val_files': ['1.csv'], 'test_files': ['2.csv']})
         c['data'].update(source_root=str(source), cache_root=str(folder/'cache'), split_file=str(split),
                           train_max_windows=8, val_max_windows=4, statistics_max_windows=6, diagnostic_max_windows=4)
         c['training'].update(epochs=1, batch_size=4, eval_batch_size=4)

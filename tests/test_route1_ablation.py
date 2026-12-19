@@ -174,6 +174,12 @@ class AblationTests(unittest.TestCase):
             self.assertEqual(first['window_order_sha256'],second['window_order_sha256'])
             with patch.object(study,'load_checkpoint',side_effect=AssertionError('Completed eval must be skipped')):
                 study.evaluate_study(queue,output,jobs,'val','cpu')
+            # Full test evaluation follows the current split, without assuming a fixed collection size.
+            study.evaluate_study(queue,output,jobs,'test','cpu')
+            tested=read_json(output/'ablation_comparison.json')['groups']
+            self.assertEqual(tested[0]['test_evaluation']['windows'],25)
+            self.assertEqual(tested[0]['test_evaluation']['flight_count'],1)
+            self.assertEqual(tested[0]['test_evaluation']['window_order_sha256'],tested[1]['test_evaluation']['window_order_sha256'])
             checkpoint=Path(state['jobs'][jobs[0]['name']]['result']['best_checkpoint'])
             checkpoint.write_bytes(b'changed checkpoint')
             with self.assertRaisesRegex(ValueError,'Checkpoint changed'):
